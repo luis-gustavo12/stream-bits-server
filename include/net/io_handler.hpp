@@ -6,6 +6,7 @@
 #include <expected>
 
 #include "http.hpp"
+#include "parser_io_mediator.hpp"
 #include "socket.hpp"
 
 #ifdef _WIN32
@@ -23,6 +24,7 @@
 namespace StreamBits::Net {
 
   using MessageCallback = std::function<void (std::string&)>;
+  using ParserStateCallback = std::function<Util::HttpParserIo::ParserCommands ()>;
 
   constexpr char RESPONSE_MESSAGE[] =
     "HTTP/1.1 200 OK\r\n"
@@ -50,15 +52,17 @@ namespace StreamBits::Net {
 
     IoFacadeIoHandler(IoFacadeIoHandler&& io) noexcept;
     IoFacadeIoHandler& operator=(IoFacadeIoHandler&& io) noexcept;
+    void SetParserStateCallback(ParserStateCallback&&);
 
   private:
 
     explicit IoFacadeIoHandler(std::uint16_t port_number = DEFAULT_TCP_PORT,
-                       std::size_t default_buffer_size = Http::DEFAULT_BUFFER_SIZE) :
+                       std::size_t default_buffer_size = Http::DEFAULT_BUFFER_SIZE,
+                       ParserStateCallback&& parser_state_callback = nullptr) :
       m_port_number(port_number),
       m_buffer_size(default_buffer_size),
-      m_buffer(std::make_unique<char[]>(default_buffer_size)) {
-
+      m_buffer(std::make_unique<char[]>(default_buffer_size)),
+      m_get_parser_state_callback(parser_state_callback) {
     }
 
     void Release() noexcept;
@@ -71,6 +75,7 @@ namespace StreamBits::Net {
     std::unique_ptr<char[]> m_buffer;
     MessageCallback m_on_received_message; // callback for when the message arrives
     MessageCallback m_on_response_message; // callback for responding the request
+    ParserStateCallback m_get_parser_state_callback; // callback for requesting to the parser if the handle must go for another call for more text
 
 #ifdef _WIN32
 
