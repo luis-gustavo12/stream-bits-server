@@ -123,6 +123,10 @@ void IoFacadeIoHandler::ProcessRequest() {
         continue;
       }
 
+      if (m_on_received_message) {
+        std::string buffer (io_context->buffer.get());
+        m_on_received_message(buffer);
+      }
 
 
       std::memcpy(io_context->buffer.get(), RESPONSE_MESSAGE, RESPONSE_MESSAGE_SIZE);
