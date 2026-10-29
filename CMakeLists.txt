@@ -28,7 +28,6 @@ add_library(stream-bits
         src/stream_bits.cpp
         include/api/server_api.hpp
         src/api/server_api.cpp
-        src/api/server_api.cpp
         include/net/stream_bits_tcp.hpp
         src/net/stream_bits_tcp.cpp
         include/net/http.hpp
