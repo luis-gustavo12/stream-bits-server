@@ -22,7 +22,7 @@
 
 namespace StreamBits::Net {
 
-  using MessageCallback = std::function<void (std::string, std::size_t msg_size)>;
+  using MessageCallback = std::function<void (std::string&)>;
 
   constexpr char RESPONSE_MESSAGE[] =
     "HTTP/1.1 200 OK\r\n"
