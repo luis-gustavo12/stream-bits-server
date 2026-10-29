@@ -28,14 +28,21 @@ namespace StreamBits::Http {
 
     enum State {
       Begin,
+      Finished,
     };
 
     explicit Parser(uint32_t initial_size = DEFAULT_BUFFER_SIZE) {
       m_buffer.reserve(initial_size);
     }
 
-    void Increment(char* buffer) noexcept;
-    void Increment(std::string buffer) noexcept;
+    void Increment(char* buffer) noexcept {
+      Increment(std::string(buffer));
+    };
+    void Increment(const std::string& buffer) noexcept;
+
+    [[nodiscard]] State GetParserState() const {
+      return m_parser_state;
+    }
 
   private:
 
