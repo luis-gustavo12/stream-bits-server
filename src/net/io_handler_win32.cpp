@@ -223,6 +223,7 @@ IoFacadeIoHandler& IoFacadeIoHandler::operator=(IoFacadeIoHandler&& io) noexcept
     m_buffer              = std::move(io.m_buffer);
     m_on_received_message = std::move(io.m_on_received_message);
     m_on_response_message = std::move(io.m_on_response_message);
+    m_get_parser_state_callback = std::move(io.m_get_parser_state_callback);
     m_listener_socket     = std::exchange(io.m_listener_socket, INVALID_SOCKET);
     m_iocp                = std::exchange(io.m_iocp, nullptr);
     m_wsa_data            = io.m_wsa_data;
