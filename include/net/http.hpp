@@ -38,7 +38,7 @@ namespace StreamBits::Http {
     void Increment(char* buffer) noexcept {
       Increment(std::string(buffer));
     };
-    void Increment(const std::string& buffer) noexcept;
+    void Increment(std::string_view buffer) noexcept;
 
     [[nodiscard]] State GetParserState() const {
       return m_parser_state;
