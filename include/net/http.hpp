@@ -41,13 +41,13 @@ namespace StreamBits::Http {
     void Increment(std::string_view buffer) noexcept;
 
     [[nodiscard]] State GetParserState() const {
-      return m_parser_state;
+      return m_internal_state;
     }
 
   private:
 
     std::string m_buffer;
-    State m_parser_state = Begin;
+    State m_internal_state = Begin;
 
   };
 
