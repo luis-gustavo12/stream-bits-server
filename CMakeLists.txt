@@ -86,6 +86,11 @@ if (STREAM_BITS_ENABLE_ASAN)
             $<$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:-fsanitize=address>
             >
     )
+
+    # MSVC rejects /RTC1 (added by CMake to the default Debug flags) together with /fsanitize=address.
+    if (MSVC)
+        string(REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
+    endif ()
 endif ()
 
 # ---------------------------------------------------------------------------
