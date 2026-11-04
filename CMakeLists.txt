@@ -13,6 +13,8 @@ project(stream-bits
 option(STREAM_BITS_BUILD_EXAMPLES "Build the programs in examples/" ${PROJECT_IS_TOP_LEVEL})
 option(STREAM_BITS_BUILD_TESTS    "Build the GoogleTest suite in tests/" ${PROJECT_IS_TOP_LEVEL})
 
+option(STREAM_BITS_ENABLE_ASAN     "Enable AddressSanitizer in Debug mode" ${PROJECT_IS_TOP_LEVEL})
+
 if (PROJECT_IS_TOP_LEVEL)
     option(BUILD_SHARED_LIBS "Build stream-bits as a shared library" ON)
 
@@ -70,6 +72,21 @@ target_compile_options(stream-bits PRIVATE
         $<$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:-Wextra>
         $<$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:-Wpedantic>
 )
+
+if (STREAM_BITS_ENABLE_ASAN)
+    target_compile_options(stream-bits PUBLIC
+            $<$<CONFIG:Debug>:
+            $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/fsanitize=address>
+            $<$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:-fsanitize=address>
+            $<$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:-fno-omit-frame-pointer>
+            >
+    )
+    target_link_options(stream-bits PUBLIC
+            $<$<CONFIG:Debug>:
+            $<$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:-fsanitize=address>
+            >
+    )
+endif ()
 
 # ---------------------------------------------------------------------------
 # Examples
