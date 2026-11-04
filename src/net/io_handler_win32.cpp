@@ -160,6 +160,8 @@ void IoFacadeIoHandler::ProcessRequest() {
     //   &(io_context->overlapped), nullptr
     // );
 
+    std::cout << "WSA Send\n";
+
     int send_result = WSASend(
       handle_context->socket,
       &(io_context->wsa_buf), 1,
