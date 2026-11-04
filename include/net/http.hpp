@@ -36,7 +36,7 @@ namespace StreamBits::Http {
     }
 
     void Increment(char* buffer) noexcept {
-      Increment(std::string(buffer));
+      Increment(std::string_view(buffer));
     };
     void Increment(std::string_view buffer) noexcept;
 
