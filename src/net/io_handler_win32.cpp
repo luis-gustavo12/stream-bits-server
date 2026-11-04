@@ -128,6 +128,10 @@ void IoFacadeIoHandler::ProcessRequest() {
         m_on_received_message(buffer);
       }
 
+      Util::HttpParserIo::ParserCommands state;
+      if (m_get_parser_state_callback)
+        state = m_get_parser_state_callback();
+
 
       std::memcpy(io_context->buffer.get(), RESPONSE_MESSAGE, RESPONSE_MESSAGE_SIZE);
       io_context->bytes_total = static_cast<DWORD>(RESPONSE_MESSAGE_SIZE);
@@ -234,6 +238,10 @@ IoFacadeIoHandler& IoFacadeIoHandler::operator=(IoFacadeIoHandler&& io) noexcept
     m_wsa_started               = std::exchange(io.m_wsa_started, FALSE);
   }
   return *this;
+}
+
+void IoFacadeIoHandler::SetParserStateCallback(ParserStateCallback&& callback) {
+  m_get_parser_state_callback = std::move(callback);
 }
 
 void IoFacadeIoHandler::Release() noexcept {
