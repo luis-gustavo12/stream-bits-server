@@ -48,6 +48,9 @@ namespace StreamBits::Http {
 
     enum State {
       Begin,
+      Method, // Looking for method string
+      Path, // Looking for the route/path target
+      FinishedWithError,
       Finished,
     };
 
@@ -68,6 +71,9 @@ namespace StreamBits::Http {
 
     std::string m_buffer;
     State m_internal_state = Begin;
+    Request m_request;
+    std::size_t m_token_start = 0;
+    std::size_t m_bytes_parsed = 0;
 
   };
 
