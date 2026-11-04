@@ -13,6 +13,26 @@ namespace StreamBits::Http {
 
   };
 
+  enum class Methods {
+    Unknown,
+    Get,
+    Post,
+    Delete,
+    Read,
+    Update,
+  };
+
+  struct Request {
+
+    explicit Request() = default;
+
+    Methods m_request_method = Methods::Unknown;
+    std::string m_target_path;
+    std::string m_protocol_version;
+    std::string m_host;
+
+  };
+
   /*
    *
    *   This is the http parser. Since both Linux, Windows and even Unix don't give the entire
