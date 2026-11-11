@@ -67,6 +67,10 @@ namespace StreamBits::Http {
       return m_internal_state;
     }
 
+    [[nodiscard]] bool HasParserFinished() const {
+      return m_internal_state == State::Finished || m_internal_state == State::FinishedWithError;
+    }
+
   private:
 
     std::string m_buffer;
