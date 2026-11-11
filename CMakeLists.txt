@@ -27,7 +27,6 @@ endif ()
 # Library: sources are listed by hand, so you decide exactly what gets compiled
 # ---------------------------------------------------------------------------
 add_library(stream-bits
-        src/stream_bits.cpp
         include/api/server_api.hpp
         src/api/server_api.cpp
         include/net/stream_bits_tcp.hpp

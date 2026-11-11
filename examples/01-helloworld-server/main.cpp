@@ -3,7 +3,6 @@
 #include "api/server_api.hpp"
 
 int main() {
-  StreamBits::Print();
 
   auto result = StreamBits::Api::OpenWebServer(8080);
 
