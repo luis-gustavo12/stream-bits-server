@@ -2,6 +2,7 @@
 #include <array>
 #include <string>
 #include <cstdint>
+#include <iostream>
 #include <vector>
 
 namespace StreamBits::Http {
@@ -54,6 +55,23 @@ namespace StreamBits::Http {
     std::string m_host;
     std::array<HeaderPairSpan, MAX_HEADERS> headers;
     std::size_t headers_count = 0;
+
+    void Print(const std::string_view buffer) const {
+
+      std::size_t count = 0;
+
+      for (std::size_t i = 0; i < headers_count; i++) {
+
+        const auto& h = headers[i];
+
+        const auto name_view = buffer.substr(h.name_offset, h.name_length);
+        const auto value_view = buffer.substr(h.value_offset, h.value_length);
+
+        std::cout << "Name [" << name_view << "] value: [" << value_view << "]\n";
+        std::cout << "Count: " <<count++ << "\n";
+
+      }
+    }
 
   };
 

@@ -13,6 +13,8 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
 
   Parse(buffer);
 
+  m_request.Print(buffer);
+
 }
 
 void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
@@ -184,6 +186,6 @@ void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
 
   }
 
-
+  std::cout << "Hello!\n";
 
 }
