@@ -41,7 +41,7 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
 
         else {
           std::cout << "No valid method found!!!!\n";
-          m_internal_state = Finished;
+          m_internal_state = FinishedWithError;
           return;
         }
 
