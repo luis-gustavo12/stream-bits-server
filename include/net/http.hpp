@@ -17,9 +17,11 @@ namespace StreamBits::Http {
     Unknown,
     Get,
     Post,
+    Put,
+    Patch,
     Delete,
-    Read,
-    Update,
+    Head,
+    Options
   };
 
   struct Request {

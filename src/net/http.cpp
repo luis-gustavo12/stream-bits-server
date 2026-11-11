@@ -32,12 +32,16 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
           m_request.m_request_method = Methods::Get;
         else if (method_view == "POST")
           m_request.m_request_method = Methods::Post;
+        else if (method_view == "PUT")
+          m_request.m_request_method = Methods::Put;
+        else if (method_view == "PATCH")
+          m_request.m_request_method = Methods::Patch;
         else if (method_view == "DELETE")
           m_request.m_request_method = Methods::Delete;
-        else if (method_view == "UPDATE")
-          m_request.m_request_method = Methods::Update;
-        else if (method_view == "READ")
-          m_request.m_request_method = Methods::Read;
+        else if (method_view == "HEAD")
+          m_request.m_request_method = Methods::Head;
+        else if (method_view == "OPTIONS")
+          m_request.m_request_method = Methods::Options;
 
         else {
           std::cout << "No valid method found!!!!\n";
