@@ -52,7 +52,7 @@ namespace {
 
 void IoFacadeIoHandler::ProcessRequest() {
 
-  auto thread_id = std::this_thread::get_id();
+  const auto thread_id = std::this_thread::get_id();
 
   while (true) {
 
@@ -88,7 +88,6 @@ void IoFacadeIoHandler::ProcessRequest() {
     io_context = CONTAINING_RECORD(overlapped, IoContext, overlapped);
 
     if (!success || (bytes_transferred == 0 && io_context->operation == Read)) {
-      DWORD error = success ? 0 : GetLastError();
 
       std::cout << "Thread number " << thread_id << " closing connection: ";
       if (!success)
@@ -101,17 +100,9 @@ void IoFacadeIoHandler::ProcessRequest() {
       continue;
     }
 
-    std::cout << "Thread number " << thread_id << " being awaken";
-
-    if (io_context->operation == Read)
-      std::cout << " to read something\n";
-    else
-      std::cout << " to write something\n";
+    std::cout << "Thread number " << thread_id << " being awaken\n";
 
     if (io_context->operation == Read) {
-      std::cout << "Received |" << bytes_transferred << "|\n";
-      std::cout.write(io_context->buffer.get(), bytes_transferred);
-      std::cout << "\n";
 
       auto response_size = static_cast<std::size_t>(RESPONSE_MESSAGE_SIZE);
 
@@ -139,7 +130,6 @@ void IoFacadeIoHandler::ProcessRequest() {
       io_context->operation = Write;
 
     } else {
-      std::cout << "Writing operation!\n";
       io_context->bytes_sent += bytes_transferred;
       if (io_context->bytes_sent == io_context->bytes_total) {
         CloseConnection(handle_context, io_context);
