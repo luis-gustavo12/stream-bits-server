@@ -102,6 +102,62 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
       break;
 
 
+    case State::HeadersNameStart: {
+
+      if (c == '\r') {
+        m_internal_state = State::HeadersEndLF;
+        break;
+      }
+
+      m_internal_state = State::HeadersName;
+      m_aux_pair.name_offset = idx;
+      break;
+    }
+
+    case State::HeadersName: {
+
+      if (c == ':') {
+        m_aux_pair.name_length = idx - m_aux_pair.name_offset;
+        m_aux_pair.value_offset = idx + 1;
+        m_internal_state = State::HeadersValueStart;
+        break;
+      }
+
+      break;
+    }
+
+    case State::HeadersValueStart: {
+      if (! (c == ' ' || c == '\t')) { // if not equal space or '\t'
+        m_aux_pair.value_offset = idx;
+        m_internal_state = State::HeadersValue;
+      }
+      break;
+    }
+
+    case State::HeadersValue: {
+
+      if (c == '\r') {
+        m_aux_pair.value_length = idx - m_aux_pair.value_offset;
+        m_internal_state = State::HeadersValueLF;
+      }
+
+      break;
+    }
+
+    case State::HeadersValueLF: {
+      if (c == '\n') {
+        m_request.headers[m_request.headers_count++] = m_aux_pair;
+        m_aux_pair.Clear();
+        m_internal_state = State::HeadersNameStart;
+      }
+      break;
+    }
+
+    case State::HeadersEndLF: {
+      m_internal_state = State::Finished;
+      break;
+    }
+
     case State::FinishedWithError:
       return;
 

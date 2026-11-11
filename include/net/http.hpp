@@ -1,11 +1,30 @@
 #pragma once
+#include <array>
 #include <string>
 #include <cstdint>
 
 namespace StreamBits::Http {
 
   constexpr uint32_t DEFAULT_BUFFER_SIZE = 1024;
+  constexpr uint32_t MAX_HEADERS = 126;
 
+  /**
+   * Inspired on picohttpparser implementation.
+   * This represents the span of the headers pair and value
+   */
+  struct HeaderPairSpan {
+
+    uint32_t name_offset = 0, name_length = 0;
+    uint32_t value_offset = 0, value_length = 0;
+
+    void Clear() {
+      name_offset = 0;
+      name_length = 0;
+      value_offset = 0;
+      value_length = 0;
+    }
+
+  };
 
   struct Config {
 
@@ -32,6 +51,8 @@ namespace StreamBits::Http {
     std::string m_target_path;
     std::string m_protocol_version;
     std::string m_host;
+    std::array<HeaderPairSpan, MAX_HEADERS> headers;
+    std::size_t headers_count = 0;
 
   };
 
@@ -55,6 +76,11 @@ namespace StreamBits::Http {
       ProtocolVersion,
       RequestLineLF,
       HeadersNameStart,
+      HeadersName,
+      HeadersValueStart,
+      HeadersValue,
+      HeadersValueLF,
+      HeadersEndLF,
       FinishedWithError,
       Finished,
     };
@@ -81,6 +107,7 @@ namespace StreamBits::Http {
     std::string m_buffer;
     State m_internal_state = State::Begin;
     Request m_request;
+    HeaderPairSpan m_aux_pair; // auxiliar pair for iterating between the states
     std::size_t m_token_start = 0;
     std::size_t m_bytes_parsed = 0;
 
