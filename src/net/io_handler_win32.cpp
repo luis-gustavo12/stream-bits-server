@@ -48,6 +48,32 @@ namespace {
     delete io_context;
   }
 
+  bool PostWrite(HandleContext* handle_context, IoContext* io_context) {
+
+    ZeroMemory(&io_context->overlapped, sizeof(WSAOVERLAPPED));
+    io_context->operation   = Write;
+    io_context->wsa_buf.buf = io_context->buffer.get() + io_context->bytes_sent;
+    io_context->wsa_buf.len = io_context->bytes_total - io_context->bytes_sent;
+
+    const int result = WSASend(
+      handle_context->socket,
+      &(io_context->wsa_buf), 1,
+      nullptr, 0,
+      &(io_context->overlapped), nullptr
+    );
+
+    if (result == SOCKET_ERROR) {
+      const int error = WSAGetLastError();
+      if (error != WSA_IO_PENDING) {
+        std::cerr << "WSASend failed immediately, error " << error << "\n";
+        CloseConnection(handle_context, io_context);
+        return false;
+      }
+    }
+
+    return true;
+  }
+
 }
 
 void IoFacadeIoHandler::ProcessRequest() {
@@ -137,36 +163,7 @@ void IoFacadeIoHandler::ProcessRequest() {
       }
     }
 
-    ZeroMemory(&io_context->overlapped, sizeof(WSAOVERLAPPED));
-
-    io_context->wsa_buf.buf = io_context->buffer.get() + io_context->bytes_sent;
-    io_context->wsa_buf.len = io_context->bytes_total - io_context->bytes_sent;
-
-    // DWORD flags = 0;
-    // int send_result = WSARecv(
-    //   handle_context->socket,
-    //   &(io_context->wsa_buf), 1,
-    //   nullptr, &flags,
-    //   &(io_context->overlapped), nullptr
-    // );
-
-    std::cout << "WSA Send\n";
-
-    int send_result = WSASend(
-      handle_context->socket,
-      &(io_context->wsa_buf), 1,
-      nullptr, 0,
-      &(io_context->overlapped), nullptr
-    );
-
-    if (send_result == SOCKET_ERROR) {
-      int error = WSAGetLastError();
-      if (error != WSA_IO_PENDING) {
-        std::cout << "Thread number " << thread_id
-                  << " closing connection: WSASend failed immediately, error " << error << "\n";
-        CloseConnection(handle_context, io_context);
-      }
-    }
+    PostWrite(handle_context, io_context);
 
   }
 
