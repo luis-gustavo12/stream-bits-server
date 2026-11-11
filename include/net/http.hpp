@@ -52,6 +52,9 @@ namespace StreamBits::Http {
       Begin,
       Method, // Looking for method string
       Path, // Looking for the route/path target
+      ProtocolVersion,
+      RequestLineLF,
+      HeadersNameStart,
       FinishedWithError,
       Finished,
     };

@@ -69,9 +69,38 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
 
     }
 
-    case State::Path:
-      return;
+    case State::Path: {
+
+      if (c == ' ') {
+        const auto path_length = idx - m_token_start;
+        const std::string_view path = buffer.substr(m_token_start, path_length);
+        m_request.m_target_path = path;
+        m_token_start = idx + 1;
+        m_internal_state = State::ProtocolVersion;
+      }
       break;
+    }
+
+    case State::ProtocolVersion: {
+
+      if (c == '\r') {
+        m_request.m_protocol_version = buffer.substr(m_token_start, idx - m_token_start);
+        m_internal_state = State::RequestLineLF;
+      }
+
+      break;
+    }
+
+    case State::RequestLineLF:
+
+      if (c != '\n') {
+        m_internal_state = State::FinishedWithError;
+        return;
+      }
+
+      m_internal_state = State::HeadersNameStart;
+      break;
+
 
     case State::FinishedWithError:
       return;
