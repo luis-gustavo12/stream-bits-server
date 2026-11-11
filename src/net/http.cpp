@@ -6,8 +6,8 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
 
   std::size_t max = buffer.length();
 
-  if (m_internal_state == Begin)
-    m_internal_state = Method;
+  if (m_internal_state == State::Begin)
+    m_internal_state = State::Method;
 
   for (std::size_t idx = 0; idx < max; idx++, m_bytes_parsed++) {
 
@@ -15,14 +15,14 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
 
     switch (m_internal_state) {
 
-    case Begin:
+    case State::Begin:
 
-      m_internal_state = Method;
+      m_internal_state = State::Method;
       m_token_start = idx;
 
       break;
 
-    case Method: {
+    case State::Method: {
       if (c == ' ') {
 
         const std::size_t method_length = idx - m_token_start;
@@ -41,23 +41,23 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
 
         else {
           std::cout << "No valid method found!!!!\n";
-          m_internal_state = FinishedWithError;
+          m_internal_state = State::FinishedWithError;
           return;
         }
 
-        m_internal_state = Path;
+        m_internal_state = State::Path;
         m_token_start = idx + 1;
 
       }
 
       else if ( (c >= 'A' && c <= 'Z') && m_bytes_parsed >= 6) {
         std::cout << "Invalid structure detected!!";
-        m_internal_state = FinishedWithError;
+        m_internal_state = State::FinishedWithError;
         return;
       }
 
       else if (m_bytes_parsed > 9) {
-        m_internal_state = FinishedWithError;
+        m_internal_state = State::FinishedWithError;
         return;
       }
 
@@ -65,16 +65,15 @@ void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept
 
     }
 
-    case Path:
+    case State::Path:
       return;
       break;
 
-    case FinishedWithError:
+    case State::FinishedWithError:
       return;
 
-    case Finished:
+    case State::Finished:
       return;
-      break;
     default:
       return;
     }
