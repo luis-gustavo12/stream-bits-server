@@ -2,9 +2,22 @@
 
 #include <iostream>
 
+static constexpr bool IsEndOfLine(const char c) {
+  return c == '\r' || c == '\n';
+}
+
 void StreamBits::Http::Parser::Increment(const std::string_view buffer) noexcept {
 
-  std::size_t max = buffer.length();
+
+  m_buffer.append(buffer); // copy necessary here
+
+  Parse(buffer);
+
+}
+
+void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
+
+  const std::size_t max = buffer.length();
 
   if (m_internal_state == State::Begin)
     m_internal_state = State::Method;

@@ -2,6 +2,7 @@
 #include <array>
 #include <string>
 #include <cstdint>
+#include <vector>
 
 namespace StreamBits::Http {
 
@@ -91,7 +92,12 @@ namespace StreamBits::Http {
 
     void Increment(char* buffer) noexcept {
       Increment(std::string_view(buffer));
-    };
+    }
+
+    /**
+     *
+     * @param buffer The buffer that contains the raw string to be parsed
+     */
     void Increment(std::string_view buffer) noexcept;
 
     [[nodiscard]] State GetParserState() const {
@@ -110,6 +116,9 @@ namespace StreamBits::Http {
     HeaderPairSpan m_aux_pair; // auxiliar pair for iterating between the states
     std::size_t m_token_start = 0;
     std::size_t m_bytes_parsed = 0;
+    std::string m_error_reason;
+
+    void Parse(std::string_view buffer);
 
   };
 
