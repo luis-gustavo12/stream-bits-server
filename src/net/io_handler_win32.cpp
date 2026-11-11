@@ -12,6 +12,8 @@
 #include <thread>
 #include <vector>
 
+#include "net/connection.hpp"
+
 
 #pragma comment(lib, "Ws2_32.lib")
 
@@ -40,12 +42,46 @@ namespace {
 
   struct HandleContext {
     SOCKET socket;
+    std::unique_ptr<Connection> connection;
+
+    explicit HandleContext(SOCKET socket, Connection&& connection) :
+      socket(socket),
+      connection(std::make_unique<Connection>(std::move(connection))) {}
+
   };
 
   void CloseConnection(HandleContext* context, IoContext* io_context) {
     closesocket(context->socket);
     delete context;
     delete io_context;
+  }
+
+  bool PostRead(HandleContext* handle_context, IoContext* io_context) {
+
+    ZeroMemory(&io_context->overlapped, sizeof(WSAOVERLAPPED));
+    io_context->operation    = Read;
+    io_context->wsa_buf.buf  = io_context->buffer.get();
+    io_context->wsa_buf.len  = io_context->buffer_size;
+
+    DWORD flags = 0;
+    const auto result = WSARecv(
+      handle_context->socket,
+      &(io_context->wsa_buf), 1,
+      nullptr, &flags,
+      (&io_context->overlapped), nullptr
+    );
+
+    if (result == SOCKET_ERROR) {
+      const int error = WSAGetLastError();
+      if (error != WSA_IO_PENDING) {
+        std::cerr << "WSARecv failed: " << error << "\n";
+        CloseConnection(handle_context, io_context);
+        return false;
+      }
+    }
+
+    return true;
+
   }
 
   bool PostWrite(HandleContext* handle_context, IoContext* io_context) {
@@ -129,38 +165,44 @@ void IoFacadeIoHandler::ProcessRequest() {
     std::cout << "Thread number " << thread_id << " being awaken\n";
 
     if (io_context->operation == Read) {
+      std::string buffer(io_context->buffer.get(), bytes_transferred);
+      m_on_received_message(*handle_context->connection, buffer);
 
-      auto response_size = static_cast<std::size_t>(RESPONSE_MESSAGE_SIZE);
+      switch (m_get_parser_state_callback(*handle_context->connection)) {
+      case Util::HttpParserIo::ParserCommands::Continue: {
+        PostRead(handle_context, io_context);
+        continue;
+      }
+      case Util::HttpParserIo::ParserCommands::Stop: {
+        auto response_size = static_cast<std::size_t>(RESPONSE_MESSAGE_SIZE);
 
-      if (response_size > io_context->buffer_size) {
-        std::cerr << "Thread number " << thread_id
-                  << " closing connection: response does not fit in the I/O buffer\n";
+        if (response_size > io_context->buffer_size) {
+          std::cerr << "Thread number " << thread_id
+                    << " closing connection: response does not fit in the I/O buffer\n";
 
+          CloseConnection(handle_context, io_context);
+          continue;
+        }
+
+        // Writing operation
+        std::memcpy(io_context->buffer.get(), RESPONSE_MESSAGE, RESPONSE_MESSAGE_SIZE);
+        io_context->bytes_total = static_cast<DWORD>(RESPONSE_MESSAGE_SIZE);
+        io_context->bytes_sent = 0;
+        PostWrite(handle_context, io_context);
+        continue;
+      }
+      case Util::HttpParserIo::ParserCommands::Idle:
+      default: {
         CloseConnection(handle_context, io_context);
         continue;
       }
-
-      if (m_on_received_message) {
-        std::string buffer (io_context->buffer.get());
-        m_on_received_message(buffer);
       }
+    }
 
-      Util::HttpParserIo::ParserCommands state;
-      if (m_get_parser_state_callback)
-        state = m_get_parser_state_callback();
-
-
-      std::memcpy(io_context->buffer.get(), RESPONSE_MESSAGE, RESPONSE_MESSAGE_SIZE);
-      io_context->bytes_total = static_cast<DWORD>(RESPONSE_MESSAGE_SIZE);
-      io_context->bytes_sent = 0;
-      io_context->operation = Write;
-
-    } else {
-      io_context->bytes_sent += bytes_transferred;
-      if (io_context->bytes_sent == io_context->bytes_total) {
-        CloseConnection(handle_context, io_context);
-        continue;
-      }
+    io_context->bytes_sent += bytes_transferred;
+    if (io_context->bytes_sent == io_context->bytes_total) {
+      CloseConnection(handle_context, io_context);
+      continue;
     }
 
     PostWrite(handle_context, io_context);
@@ -360,7 +402,7 @@ void IoFacadeIoHandler::RunSocket() {
     }
 
     auto* io_context = new IoContext(static_cast<std::uint32_t>(m_buffer_size));
-    auto* context = new HandleContext;
+    auto* context = new HandleContext(client_socket, Connection::Create().value());
 
     context->socket = client_socket;
 

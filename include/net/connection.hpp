@@ -1,8 +1,9 @@
 #pragma once
+#include <memory>
 #include <optional>
 
 #include "http.hpp"
-#include "io_handler.hpp"
+
 
 
 namespace StreamBits::Net {
@@ -12,23 +13,23 @@ namespace StreamBits::Net {
   class Connection {
 
     std::unique_ptr<Http::Parser> m_parser;
-    std::unique_ptr<IoFacadeIoHandler> m_io_handler;
 
   public:
-    static std::optional<Connection> Create(uint16_t port_number = DEFAULT_TCP_PORT,
-      uint16_t default_buffer_size = Http::DEFAULT_BUFFER_SIZE) noexcept;
+    static std::optional<Connection> Create(
+    ) noexcept;
 
-    void RunSocket() {
-      m_io_handler->RunSocket();
+    [[nodiscard]] Http::Parser* GetParser() const noexcept {
+      return m_parser.get();
     }
 
   private:
 
-    explicit Connection(std::unique_ptr<Http::Parser>&& parser,  std::unique_ptr<IoFacadeIoHandler>&& io_handler) :
+    explicit Connection(std::unique_ptr<Http::Parser>&& parser) :
       m_parser(
         std::move(parser)
-        ), m_io_handler(std::move(io_handler)) {
+        ) {
     }
+
 
   };
 

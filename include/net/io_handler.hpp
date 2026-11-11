@@ -5,6 +5,7 @@
 #include <memory>
 #include <expected>
 
+#include "connection.hpp"
 #include "http.hpp"
 #include "parser_io_mediator.hpp"
 #include "socket.hpp"
@@ -23,8 +24,8 @@
 
 namespace StreamBits::Net {
 
-  using MessageCallback = std::function<void (std::string&)>;
-  using ParserStateCallback = std::function<Util::HttpParserIo::ParserCommands ()>;
+  using MessageCallback = std::function<void (Connection& connection, std::string&)>;
+  using ParserStateCallback = std::function<Util::HttpParserIo::ParserCommands (Connection& connection)>;
 
   constexpr char RESPONSE_MESSAGE[] =
     "HTTP/1.1 200 OK\r\n"

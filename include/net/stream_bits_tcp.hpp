@@ -1,7 +1,6 @@
 #pragma once
 #include <cstdint>
 #include <optional>
-#include "connection.hpp"
 #include "io_handler.hpp"
 
 
@@ -15,13 +14,12 @@ namespace StreamBits::Net {
 
     void Run();
 
-    TcpHandler(Connection&) = delete;
-
   private:
 
-    explicit TcpHandler(Connection&& connection) : m_connection(std::move(connection)) {}
+    explicit TcpHandler(IoFacadeIoHandler&& io) :
+      m_io_handler(std::move(io)) {}
 
-    Connection m_connection;
+    IoFacadeIoHandler m_io_handler;
 
 
 
