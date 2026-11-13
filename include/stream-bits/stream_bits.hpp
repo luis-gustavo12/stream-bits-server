@@ -2,14 +2,6 @@
 
 #include <expected>
 
-
-
-namespace StreamBits{
-
-  void Print();
-
-}
-
 namespace StreamBits::Server {
 
 
