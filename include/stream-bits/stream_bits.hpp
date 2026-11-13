@@ -17,7 +17,7 @@ namespace StreamBits {
 
     Server() = default;
 
-    std::expected<Server, ServerError> Init([[maybe_unused]] int port) {
+    static std::expected<Server, ServerError> Init([[maybe_unused]] int port) {
 
       return Server();
     }
