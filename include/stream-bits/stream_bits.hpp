@@ -19,7 +19,7 @@ namespace StreamBits::Server {
     Other
   };
 
-  class Server{
+  class Server {
 
   public:
 
