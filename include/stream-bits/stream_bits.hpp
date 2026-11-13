@@ -10,10 +10,10 @@ namespace StreamBits{
 
 }
 
-namespace StreamBits::Server{
+namespace StreamBits::Server {
 
 
-  enum class ServerError{
+  enum class ServerError {
     InvalidPort,
     MessageFailed,
     Other
@@ -25,7 +25,7 @@ namespace StreamBits::Server{
 
     Server() = default;
 
-    std::expected<Server, ServerError> Init([[maybe_unused]] int port){
+    std::expected<Server, ServerError> Init([[maybe_unused]] int port) {
 
       return Server();
     }
