@@ -2,7 +2,7 @@
 
 #include <expected>
 
-namespace StreamBits::Server {
+namespace StreamBits {
 
 
   enum class ServerError {
