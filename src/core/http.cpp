@@ -1,5 +1,6 @@
-#include "net/http.hpp"
+#include "../../include/core/http.hpp"
 
+#include <cctype>
 #include <iostream>
 
 static constexpr bool IsEndOfLine(const char c) {
@@ -38,9 +39,22 @@ void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
       break;
 
     case State::Method: {
+
+      // RFC 9112 §2.2: ignore empty lines before the request-line
+      if (idx == m_token_start && IsEndOfLine(c)) {
+        m_token_start = idx + 1;
+        break;
+      }
+
       if (c == ' ') {
 
         const std::size_t method_length = idx - m_token_start;
+
+        if (method_length == 0) {
+          m_internal_state = State::FinishedWithError;
+          return;
+        }
+
         const std::string_view method_view = buffer.substr(m_token_start, method_length);
 
         if (method_view == "GET")
@@ -60,8 +74,7 @@ void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
 
         else {
           std::cout << "No valid method found!!!!\n";
-          m_internal_state = State::FinishedWithError;
-          return;
+          m_request.m_request_method = Methods::Unknown;
         }
 
         m_internal_state = State::Path;
@@ -69,8 +82,14 @@ void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
 
       }
 
-      else if ( (c >= 'A' && c <= 'Z') && m_bytes_parsed >= 6) {
-        std::cout << "Invalid structure detected!!";
+      else if (!std::isupper(static_cast<unsigned char>(c))) {
+        m_error_reason = "Invalid char found!!\n";
+        m_internal_state = State::FinishedWithError;
+        return;
+      }
+
+      else if (m_bytes_parsed >= 7) {
+        m_error_reason = "Invalid structure detected!!";
         m_internal_state = State::FinishedWithError;
         return;
       }
@@ -177,6 +196,9 @@ void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
       return;
 
     case State::Finished:
+
+      ValidateParser();
+
       return;
     default:
       return;
@@ -187,5 +209,9 @@ void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
   }
 
   std::cout << "Hello!\n";
+
+}
+
+void StreamBits::Http::Parser::ValidateParser() noexcept {
 
 }

@@ -5,6 +5,8 @@
 #include <iostream>
 #include <vector>
 
+#include "util.hpp"
+
 namespace StreamBits::Http {
 
   constexpr uint32_t DEFAULT_BUFFER_SIZE = 1024;
@@ -34,22 +36,11 @@ namespace StreamBits::Http {
 
   };
 
-  enum class Methods {
-    Unknown,
-    Get,
-    Post,
-    Put,
-    Patch,
-    Delete,
-    Head,
-    Options
-  };
-
   struct Request {
 
     explicit Request() = default;
 
-    Methods m_request_method = Methods::Unknown;
+    Util::Net::Methods m_request_method = Util::Net::Methods::Unknown;
     std::string m_target_path;
     std::string m_protocol_version;
     std::string m_host;
@@ -122,6 +113,14 @@ namespace StreamBits::Http {
       return m_internal_state;
     }
 
+    [[nodiscard]] Util::Net::Methods GetParserMethodState() const {
+      return m_request.m_request_method;
+    }
+
+    [[nodiscard]] std::string_view GetErrorReason() const {
+      return m_error_reason;
+    }
+
     [[nodiscard]] bool HasParserFinished() const {
       return m_internal_state == State::Finished || m_internal_state == State::FinishedWithError;
     }
@@ -137,6 +136,7 @@ namespace StreamBits::Http {
     std::string m_error_reason;
 
     void Parse(std::string_view buffer);
+    void ValidateParser() noexcept;
 
   };
 
