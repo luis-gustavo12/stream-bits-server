@@ -57,6 +57,8 @@ void StreamBits::Http::Parser::Parse(const std::string_view buffer) {
 
         const std::string_view method_view = buffer.substr(m_token_start, method_length);
 
+        using Util::Net::Methods;
+
         if (method_view == "GET")
           m_request.m_request_method = Methods::Get;
         else if (method_view == "POST")
