@@ -39,7 +39,7 @@ namespace StreamBits::Net {
 
   constexpr uint16_t DEFAULT_TCP_PORT = 8080;
 
-  class IoFacadeIoHandler {
+  class IoFacadeHandler {
 
   public:
 
