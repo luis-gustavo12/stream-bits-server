@@ -43,7 +43,7 @@ namespace StreamBits::Net {
 
   public:
 
-    static std::expected<IoFacadeIoHandler, Socket::Error> Create(std::uint16_t port_number = 8080, std::size_t default_buffer_size = Http::DEFAULT_BUFFER_SIZE);
+    static std::expected<IoFacadeHandler, Socket::Error> Create(std::uint16_t port_number = 8080, std::size_t default_buffer_size = Http::DEFAULT_BUFFER_SIZE);
     void RunSocket();
     void SetOnReceive(MessageCallback&& msg);
     void SetOnResponse(MessageCallback&& msg);
